@@ -31,3 +31,13 @@ def message_text(message: Any) -> str:
                     parts.append(text)
         return "".join(parts)
     return "" if content is None else str(content)
+
+
+def exc_text(exc: BaseException) -> str:
+    """``str(exc)``, or a placeholder when the exception's ``__str__`` raises.
+
+    Only reports and records use this text; the exception object itself is untouched."""
+    try:
+        return str(exc)
+    except Exception as err:  # noqa: BLE001 - __str__ of arbitrary user exceptions
+        return f"<str() of {type(exc).__name__} raised {type(err).__name__}>"

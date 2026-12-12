@@ -369,6 +369,27 @@ class TestModelFaults:
         assert str(error) in m.calls[0].detail
         assert not p.gate().passed
 
+    def test_fault_construction_error_records_attempt_when_str_raises(self, monkeypatch):
+        import agentprobe.scripted_model as scripted_model
+
+        class Unprintable(Exception):
+            def __str__(self):
+                raise RuntimeError("this error cannot render itself")
+
+        def construction_error(_fault):
+            raise Unprintable("built badly")
+
+        monkeypatch.setattr(scripted_model, "_model_fault_exception", construction_error)
+        with probe(enforce=False) as p:
+            m = p.model(script.rate_limited(provider="openai"), allow_unused=True)
+            with pytest.raises(Unprintable):
+                m.langchain().invoke("This fault cannot be constructed.")
+
+        assert len(m.calls) == 1
+        assert m.calls[0].outcome == "unsupported"
+        assert m.calls[0].detail == "<str() of Unprintable raised RuntimeError>"
+        assert not p.gate().passed
+
     def test_consumed_fault_does_not_fall_through_after_script_exhaustion(self):
         openai = pytest.importorskip("openai", minversion="1.0.0")
 

@@ -68,7 +68,7 @@ from typing import Any
 
 from agentprobe._otel import get_tracer, record_error
 from agentprobe._redaction import RedactionPattern, Redactor, shorten
-from agentprobe._text import message_text
+from agentprobe._text import exc_text as _exc_text, message_text
 from agentprobe._threads import start_daemon
 from agentprobe.errors import AgentProbeError, ProbeError
 from agentprobe.faults import (
@@ -640,16 +640,6 @@ _TEXT_SNAPSHOT_LIMIT = 10_000
 _MATCH_PREVIEW = 200
 #: Backstop: no assertion name or message is stored or raised longer than this.
 _MESSAGE_LIMIT = 2000
-
-
-def _exc_text(exc: BaseException) -> str:
-    """``str(exc)``, or a placeholder when the exception's ``__str__`` raises.
-
-    Only the report uses this text; the exception object itself is untouched."""
-    try:
-        return str(exc)
-    except Exception as err:  # noqa: BLE001 - __str__ of arbitrary user exceptions
-        return f"<str() of {type(exc).__name__} raised {type(err).__name__}>"
 
 
 _ITERATOR_UNSUPPORTED = (

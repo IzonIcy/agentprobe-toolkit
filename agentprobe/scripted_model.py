@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 from agentprobe._redaction import Redactor
+from agentprobe._text import exc_text
 from agentprobe.errors import AgentProbeError, ProbeError
 from agentprobe.script import ModelFault, Step, ToolCall
 
@@ -414,7 +415,7 @@ class ScriptedModel:
                         tools_offered=tools_offered,
                         step=pos + 1,
                         step_description=step.describe(redactor=self._redactor),
-                        detail=str(exc),
+                        detail=exc_text(exc),
                     )
                 )
                 raise
