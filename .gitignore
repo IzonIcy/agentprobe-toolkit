@@ -24,6 +24,7 @@ ENV/
 coverage.xml
 htmlcov/
 .tox/
+.nox/
 .mypy_cache/
 .ruff_cache/
 /agentprobe-example.xml

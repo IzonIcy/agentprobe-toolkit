@@ -91,6 +91,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.7.0",
     "mypy>=1.11.0",
+    "nox>=2024.3.2",
 ]
 # Docs site (mkdocs.yml). Pinned: MkDocs 2.0 drops the plugin and theme system.
 docs = [

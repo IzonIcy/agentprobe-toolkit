@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- `nox` runs the checks CI runs: `nox -s tests`, `lint`, `typecheck`, `docs` and `sdist_tests` in `noxfile.py` mirror the jobs in `.github/workflows/ci.yml`, and CI calls the same sessions. `nox` is in the `dev` extra; CONTRIBUTING lists the sessions (#83).
+
 ## [1.9.1] - 2026-12-18
 
 > **Note:** upgrade if you run `sweep()` in CI. Sweep output (the report, `table()`, each result's `detail`, `error` and `followup`, and the `AssertionError` from `assert_ok()`) could print secrets from your app's exception messages and replies; it's now redacted like reports. Also new: a scenario that ends with an empty reply fails, so a sweep that passed on 1.9.0 can fail now, and the sweep streams its scripted replies as tokens, so streaming routes are tested as they run.

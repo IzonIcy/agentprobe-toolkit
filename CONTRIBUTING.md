@@ -29,6 +29,21 @@ ruff format --check agentprobe/ tests/ examples/
 mypy agentprobe/ tests/test_public_types.py
 ```
 
+### One command per check
+
+[`nox`](https://nox.thea.codes/) runs the same commands as CI, each in its own venv. It comes with the `dev` extra, and `noxfile.py` mirrors `.github/workflows/ci.yml`, so a green `nox` locally is the command set your pull request runs:
+
+```bash
+nox                                # tests on every installed Python, then lint and typecheck
+nox -s tests --python 3.13         # one Python, like one CI matrix job
+nox -s lint                        # ruff check and ruff format --check
+nox -s typecheck                   # mypy, strict
+nox -s docs                        # the strict MkDocs build the docs workflow runs
+nox -s sdist_tests                 # build the sdist, then run the suite and the offline examples from it
+```
+
+The `tests` session runs the offline test suite and the offline example suites, as the test job does; `sdist_tests` runs them again from the built sdist.
+
 ## Where to start
 
 - [ROADMAP.md](ROADMAP.md) explains what we're building and why, milestone by milestone.

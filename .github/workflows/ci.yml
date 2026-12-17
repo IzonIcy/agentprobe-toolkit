@@ -37,12 +37,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-${{ matrix.python-version }}-
 
-      - name: Install dependencies
+      - name: Install nox
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,plotting]" langchain-openai "pydantic-ai-slim[openai]" anthropic
+          pip install nox
 
       - name: Run tests
+        # nox -s tests is the same command a local `nox -s tests --python <version>` runs,
+        # including the offline example suites below.
         # AGENTPROBE_REQUIRE_CLIENTS: the scripted-model client tests (OpenAI SDK,
         # pydantic-ai) must run here, never skip.
         # Coverage is measured on one Python version (3.12); the report is uploaded and
@@ -50,7 +52,7 @@ jobs:
         env:
           AGENTPROBE_REQUIRE_CLIENTS: "1"
           COVERAGE_ARGS: ${{ matrix.python-version == '3.12' && '--cov --cov-report=term --cov-report=xml' || '' }}
-        run: pytest tests/ -v --tb=short -m "not slow and not integration" $COVERAGE_ARGS
+        run: nox -s tests --python ${{ matrix.python-version }}
 
       - name: Coverage summary
         if: matrix.python-version == '3.12' && always() && hashFiles('coverage.xml') != ''
@@ -68,14 +70,6 @@ jobs:
         with:
           name: coverage
           path: coverage.xml
-
-      - name: Run the offline own-agent, retry policy, recovery scenario and existing-app examples
-        run: pytest examples/your_agent examples/retry_policies examples/recovery_scenarios examples/existing_app examples/sweep -v --tb=short --junitxml=agentprobe-example.xml
-
-      - name: Check the real-model and third-party examples offline (live tests are skipped)
-        run: |
-          python -m py_compile examples/real_model_agent/*.py examples/third_party_agent/*.py
-          pytest examples/real_model_agent examples/third_party_agent -v --tb=short -m "not slow and not integration"
 
   autogen:
     # The AutoGen adapter targets pyautogen 0.1.14, which needs the pre-1.0 openai
@@ -164,14 +158,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ruff
-        run: pip install ruff
+      - name: Install nox
+        run: |
+          python -m pip install --upgrade pip
+          pip install nox
 
-      - name: Ruff check
-        run: ruff check agentprobe/ tests/ examples/
-
-      - name: Ruff format check
-        run: ruff format --check agentprobe/ tests/ examples/
+      - name: Ruff check and format check
+        run: nox -s lint
 
   typecheck:
     runs-on: ubuntu-latest
@@ -183,14 +176,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install nox
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,plotting]"
+          pip install nox
 
       - name: Run mypy (strict, blocking)
         # tests/test_public_types.py checks the types users see (assert_type)
-        run: mypy agentprobe/ tests/test_public_types.py
+        run: nox -s typecheck
 
   build:
     name: Package build check
@@ -251,17 +244,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build sdist
+      - name: Install nox
         run: |
-          python -m pip install --upgrade pip build
-          python -m build --sdist
+          python -m pip install --upgrade pip
+          pip install nox
 
-      - name: Extract, install, and run the bundled tests
-        run: |
-          mkdir /tmp/sdist && tar -xzf dist/*.tar.gz -C /tmp/sdist --strip-components=1
-          cd /tmp/sdist
-          test -f docs/instrumentation.md
-          test -f CONTRIBUTING.md
-          pip install ".[dev,plotting]" langchain-openai
-          pytest tests/ -q -m "not slow and not integration"
-          pytest examples/your_agent examples/retry_policies examples/recovery_scenarios examples/existing_app examples/sweep -q
+      - name: Build the sdist and run the bundled tests from it
+        run: nox -s sdist_tests
