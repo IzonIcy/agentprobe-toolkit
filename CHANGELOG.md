@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- A dev container (`.devcontainer/devcontainer.json`) with Python 3.12 that installs the `dev` and `plotting` extras and the pre-commit hooks into a project-local `.venv` on first open, with VS Code pointed at that interpreter, and an "Open in GitHub Codespaces" badge in the README, so a contributor can open the project in a Codespace and run the fast suite with nothing installed locally (#82).
+
 ### Changed
 - `nox` runs the checks CI runs: `nox -s tests`, `lint`, `typecheck`, `docs` and `sdist_tests` in `noxfile.py` mirror the jobs in `.github/workflows/ci.yml`, and CI calls the same sessions. `nox` is in the `dev` extra; CONTRIBUTING lists the sessions (#83).
 
