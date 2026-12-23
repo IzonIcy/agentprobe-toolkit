@@ -167,6 +167,43 @@ def test_a_looping_model_is_stopped_at_the_limit():
     assert "limit" in stuck.answer.lower()
 ```
 
+### Check what the reply says, not only that there is one
+
+Every scenario already fails when the reply is empty, because a user who sees nothing has been
+told nothing. That check reads whether there is text, and nothing else: a route that answers
+with "Done." passes it however little it explains. What the app promises to say is yours to
+assert, and the report keeps each scenario's answer for exactly that.
+
+Here the model returns nothing and the app answers with its own fallback. Pick that scenario,
+then read the reply the app produced for it:
+
+```py
+def test_a_blank_model_reply_reaches_the_user_as_a_fallback():
+    report = sweep(chat, "Where is order 42?", include=["empty_reply"])
+    report.assert_ok()
+    reply = report.result("empty_reply").answer
+    assert "couldn't" in reply.lower()
+```
+
+`assert_ok()` is the sweep's own verdict: the request finished and the user got text. The second
+check is yours: it reads `answer`, the app's output for that scenario, against what the app
+claims it will say. Assert the app-specific outcome, such as its fallback wording, the failed
+lookup's name, or the limit it told the user about; a green sweep says the app survived the
+fault, not that it explained it.
+
+The same check works wherever the app writes the reply itself. A tool fault whose error text the
+app turns into its own message is read the same way, by the scenario's name:
+
+```py
+report = sweep(chat, "Where is order 42?", include=["tool_fault"])
+report.assert_ok()
+assert "couldn't" in report.result("lookup_order raises an error").answer.lower()
+```
+
+This is stable in CI because the reply under test is the app's own: a fallback, a limit message,
+an error text. Where the words come from the model instead, they are the sweep's scripted replies,
+so an assertion on that wording tests the script, not the app.
+
 Answers are kept for your assertions only. They're the app's raw output, unredacted: the report
 and `repr()` never print them, but `dataclasses.asdict()` on a result or report includes them, so
 don't log or upload that output.

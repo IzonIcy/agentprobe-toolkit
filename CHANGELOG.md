@@ -45,6 +45,9 @@
 - Sweep: the "didn't finish" row names the scenario that was still running and the tools it called.
 - Sweep: `tools=` naming a tool the agent didn't offer the model (a misspelling, say) is an error that lists the tools offered, instead of a quieter sweep.
 
+### Changed
+- The sweep guide's regression-test section now shows how to check what the app told the user: select one fault, read `report.result(...).answer`, and assert the app's own wording, with the difference between the empty-reply check (is there text) and an application-specific outcome spelled out (#250).
+
 ## [1.10.0] - 2026-12-22
 
 > **Upgrading:** sweeps that passed can now fail. An exception before the sweep had made anything fail (a normal call that raises before its tool runs, a fault scenario that crashes before the tool is called, or a two-call batch that crashes before its fault) is now the new `crash` cause, a failure `waive=` can't hide (see Fixed). The tool-failure finding is retitled "If a tool raises, the request ends"; its key is still `tool_failure`. `summary()` and assertion messages now include a "What happened" narrative, and reports are schema 1.5 (fields only added), so snapshot tests of summaries or reports will change.
